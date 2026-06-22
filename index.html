@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>SVG Extrude Utility</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <link rel="stylesheet" href="./style.css" />
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "./vendor/three/build/three.module.js"
+      }
+    }
+  </script>
+</head>
+<body>
+  <canvas id="stage"></canvas>
+
+  <aside class="controls">
+    <div class="controls__header">
+      <p class="controls__eyebrow">Pen Reference Build</p>
+      <h1>SVG Extrude</h1>
+      <p class="controls__copy">Upload an SVG, set the extrusion, and export the result as `glb` or `obj`.</p>
+    </div>
+
+    <section class="controls__block">
+      <label class="field field--file">
+        <span>SVG File</span>
+        <input id="svgFile" type="file" accept=".svg,image/svg+xml" />
+      </label>
+      <div class="field-row">
+        <button id="loadSampleBtn" type="button">Load Sample</button>
+        <button id="resetViewBtn" type="button">Reset View</button>
+      </div>
+    </section>
+
+    <section class="controls__block">
+      <label class="toggle">
+        <span>Use SVG Fills</span>
+        <input id="useFill" type="checkbox" checked />
+      </label>
+
+      <label class="field">
+        <span>Depth</span>
+        <strong id="depthValue">120</strong>
+        <input id="depth" type="range" min="1" max="300" step="1" value="120" />
+      </label>
+
+      <label class="field">
+        <span>Bevel</span>
+        <strong id="bevelValue">180</strong>
+        <input id="bevel" type="range" min="0" max="1200" step="1" value="180" />
+      </label>
+
+      <label class="field">
+        <span>Smooth</span>
+        <strong id="smoothValue">48</strong>
+        <input id="smooth" type="range" min="4" max="160" step="1" value="48" />
+      </label>
+
+      <label class="field">
+        <span>Scale</span>
+        <strong id="sizeValue">72</strong>
+        <input id="sizePct" type="range" min="10" max="120" step="1" value="72" />
+      </label>
+    </section>
+
+    <section class="controls__block">
+      <div class="field-row">
+        <button id="exportGlbBtn" type="button">Export GLB</button>
+        <button id="exportObjBtn" type="button">Export OBJ</button>
+      </div>
+      <p class="status" id="status">Ready. Load an SVG to begin.</p>
+    </section>
+  </aside>
+
+  <script type="module" src="./script.js"></script>
+</body>
+</html>

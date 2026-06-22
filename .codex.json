@@ -1,0 +1,17 @@
+{
+  "title": "SVG Extrude Utility",
+  "notes": "",
+  "libraries": [
+    {
+      "name": "Three.js",
+      "url": "Three.js"
+    },
+    {
+      "name": "WebGL",
+      "url": "WebGL"
+    }
+  ],
+  "tags": [
+    "repo"
+  ]
+}
