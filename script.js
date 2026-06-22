@@ -8,11 +8,9 @@ const stage = document.getElementById("stage");
 const svgFileInput = document.getElementById("svgFile");
 const useFillInput = document.getElementById("useFill");
 const depthInput = document.getElementById("depth");
-const bevelInput = document.getElementById("bevel");
 const smoothInput = document.getElementById("smooth");
 const sizeInput = document.getElementById("sizePct");
 const depthValue = document.getElementById("depthValue");
-const bevelValue = document.getElementById("bevelValue");
 const smoothValue = document.getElementById("smoothValue");
 const sizeValue = document.getElementById("sizeValue");
 const loadSampleBtn = document.getElementById("loadSampleBtn");
@@ -20,9 +18,10 @@ const resetViewBtn = document.getElementById("resetViewBtn");
 const exportGlbBtn = document.getElementById("exportGlbBtn");
 const exportObjBtn = document.getElementById("exportObjBtn");
 const statusEl = document.getElementById("status");
-const controlsPanel = document.querySelector(".controls");
 
-const DEFAULT_SVG_URL = "./D.svg";
+const DEFAULT_SVG_TEXT = `<svg width="1000" height="1210" viewBox="0 0 1000 1210" fill="none" xmlns="http://www.w3.org/2000/svg">
+<path d="M416.21 0H0C0 174.57 72.11 332.26 188.23 444.93C267.27 521.63 366.71 577.49 477.67 603.57C366.71 629.64 267.27 685.5 188.23 762.21C72.11 874.87 0 1032.56 0 1207.13V1209.08H385.16C750.11 1209.08 945.27 983.12 989.92 709.55C994.45 682.09 997.41 654.19 998.92 625.98C999.61 612 999.99 597.89 999.99 583.78C999.99 583.78 999.46 533.18 994.82 493.85C962.09 216.13 773.98 0 416.21 0ZM804.84 591.91C804.84 599.66 804.71 607.34 804.4 615.02L804.21 619.56C794.76 851.06 668.94 1031.17 386.87 1031.17H188.24V1029.53C245.8 836.32 395.12 682.72 585.62 618.99C603.38 613.07 621.52 607.9 640.03 603.56C621.52 599.22 603.38 594.05 585.62 588.13C395.18 524.46 245.99 370.98 188.3 177.9H411.05C689.59 177.9 803.83 354.23 804.84 587.56V591.9V591.91Z" fill="white"/>
+</svg>`;
 const loader = new SVGLoader();
 const gltfExporter = new GLTFExporter();
 const objExporter = new OBJExporter();
@@ -70,9 +69,8 @@ function setStatus(message){
 
 function syncLabels(){
   depthValue.textContent = depthInput.value;
-  bevelValue.textContent = bevelInput.value;
   smoothValue.textContent = smoothInput.value;
-  sizeValue.textContent = sizeInput.value;
+  sizeValue.textContent = `${Number(sizeInput.value || 100) / 100}`.replace(/\.0+$/, "");
 }
 
 function parseCleanSvg(svgText){
@@ -86,24 +84,15 @@ function parseCleanSvg(svgText){
 function getExtrudeSettings(shape){
   const curveSegments = Math.max(Number(smoothInput.value) || 48, 4);
   const depth = Math.max(Number(depthInput.value) || 120, 1);
-  const bevelRaw = Math.max(Number(bevelInput.value) || 0, 0);
-  const points = shape.getPoints(Math.max(curveSegments, 32));
-  const box = new THREE.Box2().makeEmpty();
-  points.forEach((point)=>box.expandByPoint(point));
-  const size = new THREE.Vector2().copy(box.max).sub(box.min);
-  const minDim = Math.max(Math.min(size.x, size.y), 1e-3);
-  const bevelNorm = THREE.MathUtils.clamp(bevelRaw / 1200, 0, 1);
-  const bevelSize = minDim * 0.09 * Math.pow(bevelNorm, 0.58);
-  const bevelEnabled = bevelSize > 1e-5;
 
   return {
     depth,
     steps: 1,
     curveSegments,
-    bevelEnabled,
-    bevelSize,
-    bevelThickness: bevelEnabled ? Math.min(depth * 0.42, Math.max(bevelSize * 1.16, minDim * 0.002)) : 0,
-    bevelSegments: bevelEnabled ? THREE.MathUtils.clamp(Math.round(THREE.MathUtils.lerp(2, 12, Math.sqrt(bevelNorm))), 2, 12) : 0,
+    bevelEnabled: false,
+    bevelSize: 0,
+    bevelThickness: 0,
+    bevelSegments: 0,
     bevelOffset: 0
   };
 }
@@ -166,7 +155,9 @@ function buildMeshFromSvg(svgText){
   bounds.getCenter(center);
   group.position.sub(center);
 
-  const scale = Math.max(Number(sizeInput.value) || 72, 1) / 100;
+  const maxDim = Math.max(size.x, size.y, size.z, 1);
+  const scaleTarget = Math.max(Number(sizeInput.value) || 100, 1) / 100;
+  const scale = scaleTarget / maxDim;
   group.scale.multiplyScalar(scale);
   return { group, bounds: new THREE.Box3().setFromObject(group) };
 }
@@ -187,16 +178,6 @@ function frameCurrentObject(){
   camera.updateProjectionMatrix();
 
   controls.target.copy(center);
-  const panelRect = controlsPanel?.getBoundingClientRect?.();
-  if (panelRect){
-    const visibleCenterX = (panelRect.right + window.innerWidth) * 0.5;
-    const ndcOffset = (visibleCenterX / window.innerWidth) * 2 - 1;
-    const halfHeight = Math.tan((camera.fov * Math.PI) / 360) * distance;
-    const halfWidth = halfHeight * camera.aspect;
-    const horizontalShift = -ndcOffset * halfWidth;
-    camera.position.x += horizontalShift;
-    controls.target.x += horizontalShift;
-  }
   controls.update();
 }
 
@@ -313,7 +294,7 @@ svgFileInput.addEventListener("change", async (event)=>{
   await loadSvgText(text, file.name, true);
 });
 
-[useFillInput, depthInput, bevelInput, smoothInput, sizeInput].forEach((input)=>{
+[useFillInput, depthInput, smoothInput, sizeInput].forEach((input)=>{
   input.addEventListener("input", ()=>{
     syncLabels();
     rebuild();
@@ -321,9 +302,7 @@ svgFileInput.addEventListener("change", async (event)=>{
 });
 
 loadSampleBtn.addEventListener("click", async ()=>{
-  const response = await fetch(DEFAULT_SVG_URL);
-  const text = await response.text();
-  await loadSvgText(text, "D", true);
+  await loadSvgText(DEFAULT_SVG_TEXT, "D", true);
 });
 
 resetViewBtn.addEventListener("click", ()=>{
@@ -336,10 +315,4 @@ exportGlbBtn.addEventListener("click", exportGlb);
 
 syncLabels();
 animate();
-
-fetch(DEFAULT_SVG_URL)
-  .then((response)=>response.text())
-  .then((text)=>loadSvgText(text, "D", true))
-  .catch(()=>{
-    setStatus("Ready. Load an SVG to begin.");
-  });
+loadSvgText(DEFAULT_SVG_TEXT, "D", true);
