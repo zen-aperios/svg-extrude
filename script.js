@@ -27,9 +27,9 @@ const statusEl = document.getElementById("status");
 const SAMPLE_SVG_URL = "./D-with-red-dots.svg";
 const DEFAULT_SVG_TEXT = `<svg width="1000" height="1210" viewBox="0 0 1000 1210" fill="none" xmlns="http://www.w3.org/2000/svg">
 <path d="M416.21 0H0C0 174.57 72.11 332.26 188.23 444.93C267.27 521.63 366.71 577.49 477.67 603.57C366.71 629.64 267.27 685.5 188.23 762.21C72.11 874.87 0 1032.56 0 1207.13V1209.08H385.16C750.11 1209.08 945.27 983.12 989.92 709.55C994.45 682.09 997.41 654.19 998.92 625.98C999.61 612 999.99 597.89 999.99 583.78C999.99 583.78 999.46 533.18 994.82 493.85C962.09 216.13 773.98 0 416.21 0ZM804.84 591.91C804.84 599.66 804.71 607.34 804.4 615.02L804.21 619.56C794.76 851.06 668.94 1031.17 386.87 1031.17H188.24V1029.53C245.8 836.32 395.12 682.72 585.62 618.99C603.38 613.07 621.52 607.9 640.03 603.56C621.52 599.22 603.38 594.05 585.62 588.13C395.18 524.46 245.99 370.98 188.3 177.9H411.05C689.59 177.9 803.83 354.23 804.84 587.56V591.9V591.91Z" fill="white"/>
-<g id="visible-sharp-point-markers">
-  <circle id="outer-sharp-point" data-bevel="reduce" cx="477.67" cy="603.57" r="24" fill="red"/>
-  <circle id="inner-sharp-point" data-bevel="reduce" cx="640.03" cy="603.56" r="24" fill="red"/>
+<g id="visible-sharp-point-markers" opacity="0" pointer-events="none" aria-hidden="true">
+  <circle id="outer-sharp-point" data-bevel="reduce" cx="477.67" cy="603.57" r="24" fill="transparent"/>
+  <circle id="inner-sharp-point" data-bevel="reduce" cx="640.03" cy="603.56" r="24" fill="transparent"/>
 </g>
 </svg>`;
 const loader = new SVGLoader();
