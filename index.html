@@ -47,6 +47,26 @@
       </label>
 
       <label class="field">
+        <span>Bevel</span>
+        <strong id="bevelValue">0</strong>
+        <input id="bevel" type="range" min="0" max="80" step="1" value="0" />
+      </label>
+
+      <label class="field">
+        <span>Bevel Mode</span>
+        <select id="bevelMode">
+          <option value="uniform">Uniform</option>
+          <option value="taper">Taper To Markers</option>
+        </select>
+      </label>
+
+      <label class="field">
+        <span>Taper Strength</span>
+        <strong id="taperValue">1</strong>
+        <input id="taperStrength" type="range" min="0" max="1" step="0.01" value="1" />
+      </label>
+
+      <label class="field">
         <span>Smooth</span>
         <strong id="smoothValue">48</strong>
         <input id="smooth" type="range" min="4" max="160" step="1" value="48" />

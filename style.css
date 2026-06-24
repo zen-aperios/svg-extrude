@@ -132,7 +132,8 @@ button {
 
 input[type="file"],
 button,
-input[type="text"] {
+input[type="text"],
+select {
   border: 1px solid var(--line);
   background: var(--panel);
   color: var(--text);
@@ -142,6 +143,13 @@ input[type="text"] {
 input[type="file"] {
   padding: 10px 12px;
   font: 600 12px/1.3 "DM Sans", system-ui, sans-serif;
+}
+
+select {
+  width: 100%;
+  padding: 10px 12px;
+  font: 600 12px/1.3 "DM Sans", system-ui, sans-serif;
+  appearance: none;
 }
 
 button {
